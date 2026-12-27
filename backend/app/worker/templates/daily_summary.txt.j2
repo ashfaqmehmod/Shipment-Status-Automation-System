@@ -1,0 +1,33 @@
+{% if dry_run %}
+[DRY RUN — Intended recipient: {{ intended_email }}]
+{% endif %}
+{{ company_name }} — Daily Shipment Summary ({{ report_date }})
+
+KPI Snapshot
+- Total Containers: {{ overview.total_containers }}
+- In Transit: {{ overview.in_transit }}
+- Approaching Port: {{ overview.approaching_port }}
+- At {{ overview.port_status.port_name }}: {{ overview.at_port }}
+- Delivered: {{ overview.delivered }}
+- Delayed: {{ overview.delayed }}
+- Pending: {{ overview.pending }}
+
+Attention Required
+- Pending Human Review Items: {{ pending_reviews | length }}
+- Unread Alerts: {{ unread_alerts | length }}
+
+Upcoming Arrivals (Next 10 Days)
+{% if overview.upcoming_arrivals %}
+{% for c in overview.upcoming_arrivals %}
+- {{ c.container_no }} | {{ c.shipping_line or "N/A" }} | ETA {{ c.eta.isoformat() if c.eta else "TBD" }} | {{ c.status }}
+{% endfor %}
+{% else %}
+- None scheduled.
+{% endif %}
+
+{% if unread_alerts %}
+Recent Unread Alerts
+{% for a in unread_alerts[:10] %}
+- [{{ a.severity | upper }}] {{ a.message }}
+{% endfor %}
+{% endif %}

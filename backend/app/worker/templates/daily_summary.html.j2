@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <body style="font-family: Arial, sans-serif; color: #1e293b; line-height: 1.5;">
+    {% if dry_run %}
+    <div style="background: #fef3c7; border: 1px solid #f59e0b; padding: 10px 14px; margin-bottom: 16px; border-radius: 6px;">
+      <strong>[DRY RUN]</strong> Intended recipient: <code>{{ intended_email }}</code>
+    </div>
+    {% endif %}
+
+    <h2 style="margin-bottom: 4px;">{{ company_name }} — Daily Shipment Summary</h2>
+    <p style="margin-top: 0; color: #64748b; font-size: 13px;">Report date: {{ report_date }}</p>
+
+    <table style="border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 13px;">
+      <tr style="background: #f1f5f9;">
+        <th style="border: 1px solid #cbd5e1; padding: 8px;">Total</th>
+        <th style="border: 1px solid #cbd5e1; padding: 8px;">In Transit</th>
+        <th style="border: 1px solid #cbd5e1; padding: 8px;">Approaching</th>
+        <th style="border: 1px solid #cbd5e1; padding: 8px;">At Port</th>
+        <th style="border: 1px solid #cbd5e1; padding: 8px;">Delivered</th>
+        <th style="border: 1px solid #cbd5e1; padding: 8px;">Delayed</th>
+        <th style="border: 1px solid #cbd5e1; padding: 8px;">Pending</th>
+      </tr>
+      <tr style="text-align: center; font-weight: bold;">
+        <td style="border: 1px solid #cbd5e1; padding: 8px;">{{ overview.total_containers }}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 8px;">{{ overview.in_transit }}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 8px;">{{ overview.approaching_port }}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 8px;">{{ overview.at_port }}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 8px;">{{ overview.delivered }}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 8px;">{{ overview.delayed }}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 8px;">{{ overview.pending }}</td>
+      </tr>
+    </table>
+
+    <p style="font-size: 13px;">
+      <strong>Pending Review Queue:</strong> {{ pending_reviews | length }} &nbsp;|&nbsp;
+      <strong>Unread Alerts:</strong> {{ unread_alerts | length }}
+    </p>
+
+    <h3 style="font-size: 14px;">Upcoming Arrivals (Next 10 Days)</h3>
+    {% if overview.upcoming_arrivals %}
+    <ul style="font-size: 13px;">
+      {% for c in overview.upcoming_arrivals %}
+      <li><strong>{{ c.container_no }}</strong> ({{ c.shipping_line or "N/A" }}) — ETA {{ c.eta.isoformat() if c.eta else "TBD" }} — {{ c.status }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p style="font-size: 13px; color: #64748b;">No arrivals scheduled within the next 10 days.</p>
+    {% endif %}
+
+    {% if unread_alerts %}
+    <h3 style="font-size: 14px;">Recent Unread Alerts</h3>
+    <ul style="font-size: 13px;">
+      {% for a in unread_alerts[:10] %}
+      <li><strong>[{{ a.severity | upper }}]</strong> {{ a.message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </body>
+</html>

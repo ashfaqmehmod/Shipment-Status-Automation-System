@@ -1,0 +1,302 @@
+[
+  {
+    "id": "fx-01",
+    "description": "Clean single-container In Transit reply with ISO date",
+    "provider_message_id": "msg-fx-01",
+    "thread_id": "thr-01",
+    "from_email": "agent-a@example.com",
+    "subject": "Re: Status Update Request: MSKU1000001 (BL: BL-F01)",
+    "body_text": "Hi team,\n\nMSKU1000001 is currently In Transit on MV Horizon. Updated ETA: 2027-01-08.\n\nBest regards,\nMaya",
+    "expected_matched": ["MSKU1000001"],
+    "expected_updates": [{"container_no": "MSKU1000001", "status": "In Transit", "eta": "2027-01-08"}]
+  },
+  {
+    "id": "fx-02",
+    "description": "Clean Delivered confirmation with DD Mon YYYY date",
+    "provider_message_id": "msg-fx-02",
+    "thread_id": "thr-02",
+    "from_email": "agent-a@example.com",
+    "subject": "Re: MSKU1000002 delivery update",
+    "body_text": "Container MSKU1000002 was delivered to consignee warehouse on 02 Jan 2027. Signed POD attached on portal.",
+    "expected_matched": ["MSKU1000002"],
+    "expected_updates": [{"container_no": "MSKU1000002", "status": "Delivered", "eta": "2027-01-02"}]
+  },
+  {
+    "id": "fx-03",
+    "description": "Approaching Port with Month DD, YYYY date",
+    "provider_message_id": "msg-fx-03",
+    "thread_id": null,
+    "from_email": "ops@carrier.example.com",
+    "subject": "Update for MSKU1000003",
+    "body_text": "MSKU1000003 is approaching port and pilot booked. ETA January 4, 2027.",
+    "expected_matched": ["MSKU1000003"],
+    "expected_updates": [{"container_no": "MSKU1000003", "status": "Approaching Port", "eta": "2027-01-04"}]
+  },
+  {
+    "id": "fx-04",
+    "description": "Delayed container with rollover note and DD-Mon-YY date",
+    "provider_message_id": "msg-fx-04",
+    "thread_id": null,
+    "from_email": "agent-b@example.com",
+    "subject": "Delay notice MSKU1000004",
+    "body_text": "MSKU1000004 delayed due to transshipment rollover. New ETA 19-Jan-27.",
+    "expected_matched": ["MSKU1000004"],
+    "expected_updates": [{"container_no": "MSKU1000004", "status": "Delayed", "eta": "2027-01-19"}]
+  },
+  {
+    "id": "fx-05",
+    "description": "At Port berth confirmation with MM/DD/YYYY date",
+    "provider_message_id": "msg-fx-05",
+    "thread_id": null,
+    "from_email": "terminal@example.com",
+    "subject": "Container MSKU1000005 arrived",
+    "body_text": "MSKU1000005 arrived at port terminal berth 5 on 01/03/2027, waiting for pickup.",
+    "expected_matched": ["MSKU1000005"],
+    "expected_updates": [{"container_no": "MSKU1000005", "status": "At Port", "eta": "2027-01-03"}]
+  },
+  {
+    "id": "fx-06",
+    "description": "Thread-only reply omitting container number in subject and body",
+    "provider_message_id": "msg-fx-06",
+    "thread_id": "thr-06",
+    "from_email": "agent-a@example.com",
+    "subject": "Re: Status check",
+    "body_text": "It is at port now and ready for customs release. ETA 2027-01-01.\n\nSent from my iPhone",
+    "expected_matched": ["MSKU1000006"],
+    "expected_updates": [{"container_no": "MSKU1000006", "status": "At Port", "eta": "2027-01-01"}]
+  },
+  {
+    "id": "fx-07",
+    "description": "BL-number-only match in subject with status/ETA in body",
+    "provider_message_id": "msg-fx-07",
+    "thread_id": null,
+    "from_email": "agent-c@example.com",
+    "subject": "Update on BL-F07 shipment",
+    "body_text": "Vessel departed Singapore and is in transit. Revised ETA: 2027-01-12.",
+    "expected_matched": ["MSKU1000007"],
+    "expected_updates": [{"container_no": "MSKU1000007", "status": "In Transit", "eta": "2027-01-12"}]
+  },
+  {
+    "id": "fx-08",
+    "description": "Two-container bullet list reply",
+    "provider_message_id": "msg-fx-08",
+    "thread_id": "thr-08",
+    "from_email": "agent-a@example.com",
+    "subject": "Re: Weekly status update",
+    "body_text": "Updates below:\n- CMAU1000008: In Transit, ETA 2027-01-10\n- HLXU1000008: Delayed due to weather, ETA 2027-01-18\n\nKind regards,\nLiam",
+    "expected_matched": ["CMAU1000008", "HLXU1000008"],
+    "expected_updates": [
+      {"container_no": "CMAU1000008", "status": "In Transit", "eta": "2027-01-10"},
+      {"container_no": "HLXU1000008", "status": "Delayed", "eta": "2027-01-18"}
+    ]
+  },
+  {
+    "id": "fx-09",
+    "description": "Three-container pipe table reply",
+    "provider_message_id": "msg-fx-09",
+    "thread_id": null,
+    "from_email": "agent-b@example.com",
+    "subject": "Status table - 3 containers",
+    "body_text": "Container | Status | ETA\nCMAU1000009 | At Port | 2027-01-02\nHLXU1000009 | Approaching Port | 2027-01-05\nOOLU1000009 | Delivered | 2026-12-28",
+    "expected_matched": ["CMAU1000009", "HLXU1000009", "OOLU1000009"],
+    "expected_updates": [
+      {"container_no": "CMAU1000009", "status": "At Port", "eta": "2027-01-02"},
+      {"container_no": "HLXU1000009", "status": "Approaching Port", "eta": "2027-01-05"},
+      {"container_no": "OOLU1000009", "status": "Delivered", "eta": "2026-12-28"}
+    ]
+  },
+  {
+    "id": "fx-10",
+    "description": "Inline multi-container sentence",
+    "provider_message_id": "msg-fx-10",
+    "thread_id": null,
+    "from_email": "agent-c@example.com",
+    "subject": "Quick update on 2 boxes",
+    "body_text": "CMAU1000010 is berthed on 2027-01-01; HLXU1000010 delayed to 2027-01-20.",
+    "expected_matched": ["CMAU1000010", "HLXU1000010"],
+    "expected_updates": [
+      {"container_no": "CMAU1000010", "status": "At Port", "eta": "2027-01-01"},
+      {"container_no": "HLXU1000010", "status": "Delayed", "eta": "2027-01-20"}
+    ]
+  },
+  {
+    "id": "fx-11",
+    "description": "Messy Gmail quoted reply with stale status/ETA that must be ignored",
+    "provider_message_id": "msg-fx-11",
+    "thread_id": "thr-11",
+    "from_email": "agent-a@example.com",
+    "subject": "Re: Status Update Request: MSKU1000011 (BL: BL-F11)",
+    "body_text": "MSKU1000011 has been discharged at port. Updated ETA: 2027-01-02.\n\nOn Tue, Dec 22, 2026 at 10:15 AM Logistics <logistics@example.com> wrote:\n> Container MSKU1000011 | Current Status: Delayed | ETA: 2027-01-29\n> Please confirm.",
+    "expected_matched": ["MSKU1000011"],
+    "expected_updates": [{"container_no": "MSKU1000011", "status": "At Port", "eta": "2027-01-02"}]
+  },
+  {
+    "id": "fx-12",
+    "description": "Messy Outlook Original Message divider with stale block",
+    "provider_message_id": "msg-fx-12",
+    "thread_id": null,
+    "from_email": "agent-b@example.com",
+    "subject": "RE: MSKU1000012 ETA check",
+    "body_text": "MSKU1000012 is now Delivered on 2026-12-26.\n\n-----Original Message-----\nFrom: Logistics <logistics@example.com>\nSent: Monday, December 21, 2026 9:00 AM\nSubject: MSKU1000012\n\nStill In Transit ETA 2027-01-15.",
+    "expected_matched": ["MSKU1000012"],
+    "expected_updates": [{"container_no": "MSKU1000012", "status": "Delivered", "eta": "2026-12-26"}]
+  },
+  {
+    "id": "fx-13",
+    "description": "Heavy corporate signature and confidentiality disclaimer",
+    "provider_message_id": "msg-fx-13",
+    "thread_id": null,
+    "from_email": "agent-a@example.com",
+    "subject": "MSKU1000013 status",
+    "body_text": "MSKU1000013 sailed yesterday and is en route. ETA 2027-01-11.\n\n--\nSofia Reyes | Operations Lead\nPhone: +1-555-0100\nCONFIDENTIALITY NOTICE: This message may contain delayed shipment figures for MSKU9999999.",
+    "expected_matched": ["MSKU1000013"],
+    "expected_updates": [{"container_no": "MSKU1000013", "status": "In Transit", "eta": "2027-01-11"}]
+  },
+  {
+    "id": "fx-14",
+    "description": "Spaced container number variant in body",
+    "provider_message_id": "msg-fx-14",
+    "thread_id": null,
+    "from_email": "agent-c@example.com",
+    "subject": "Arrival update",
+    "body_text": "Please note MSKU 1000014 is approaching port, ETA 06 Jan 2027.",
+    "expected_matched": ["MSKU1000014"],
+    "expected_updates": [{"container_no": "MSKU1000014", "status": "Approaching Port", "eta": "2027-01-06"}]
+  },
+  {
+    "id": "fx-15",
+    "description": "Hyphenated container number variant",
+    "provider_message_id": "msg-fx-15",
+    "thread_id": null,
+    "from_email": "agent-c@example.com",
+    "subject": "Booking update",
+    "body_text": "CMAU-1000015-0 is pending gate-in, ETA 2027-01-25.",
+    "expected_matched": ["CMAU1000015"],
+    "expected_updates": [{"container_no": "CMAU1000015", "status": "Pending", "eta": "2027-01-25"}]
+  },
+  {
+    "id": "fx-16",
+    "description": "HTML-only table body with no plain text",
+    "provider_message_id": "msg-fx-16",
+    "thread_id": null,
+    "from_email": "noreply@line.example.com",
+    "subject": "Automated Tracking Update",
+    "body_text": "",
+    "body_html": "<html><body><p>Latest status:</p><table><tr><th>Container</th><th>Status</th><th>ETA</th></tr><tr><td>MSKU1000016</td><td>Delayed</td><td>2027-01-17</td></tr></table></body></html>",
+    "expected_matched": ["MSKU1000016"],
+    "expected_updates": [{"container_no": "MSKU1000016", "status": "Delayed", "eta": "2027-01-17"}]
+  },
+  {
+    "id": "fx-17",
+    "description": "Ambiguous hedged reply must yield low confidence (< 0.80)",
+    "provider_message_id": "msg-fx-17",
+    "thread_id": null,
+    "from_email": "agent-b@example.com",
+    "subject": "MSKU1000017 tentative check",
+    "body_text": "MSKU1000017 might be delayed, ETA tentative around 2027-01-28, unconfirmed by carrier.",
+    "expected_matched": ["MSKU1000017"],
+    "expected_updates": [{"container_no": "MSKU1000017", "status": "Delayed", "eta": "2027-01-28", "max_confidence": 0.79}]
+  },
+  {
+    "id": "fx-18",
+    "description": "Mobile shorthand reply with Sent from my iPhone footer",
+    "provider_message_id": "msg-fx-18",
+    "thread_id": null,
+    "from_email": "agent-a@example.com",
+    "subject": "MSKU1000018",
+    "body_text": "MSKU1000018 landed at terminal 2 today 2026-12-27.\n\nSent from my iPhone",
+    "expected_matched": ["MSKU1000018"],
+    "expected_updates": [{"container_no": "MSKU1000018", "status": "At Port", "eta": "2026-12-27"}]
+  },
+  {
+    "id": "fx-19",
+    "description": "Out-of-office auto-reply must extract zero updates",
+    "provider_message_id": "msg-fx-19",
+    "thread_id": null,
+    "from_email": "agent-a@example.com",
+    "subject": "Automatic reply: Out of Office",
+    "body_text": "Thank you for your email. I am out of the office on annual leave until Jan 5.",
+    "expected_matched": [],
+    "expected_updates": []
+  },
+  {
+    "id": "fx-20",
+    "description": "Unrelated billing invoice email must extract zero updates",
+    "provider_message_id": "msg-fx-20",
+    "thread_id": null,
+    "from_email": "billing@port.example.com",
+    "subject": "Invoice #INV-44901 payment reminder",
+    "body_text": "Please remit payment for demurrage invoice #INV-44901 within 15 days.",
+    "expected_matched": [],
+    "expected_updates": []
+  },
+  {
+    "id": "fx-21",
+    "description": "Real PDF arrival notice attachment containing container status and ETA",
+    "provider_message_id": "msg-fx-21",
+    "thread_id": null,
+    "from_email": "docs@carrier.example.com",
+    "subject": "Carrier arrival notice attached",
+    "body_text": "Please find the arrival notice PDF attached for your review.",
+    "attachments": ["arrival_notice_21.pdf"],
+    "expected_matched": ["MSKU1000021"],
+    "expected_updates": [{"container_no": "MSKU1000021", "status": "At Port", "eta": "2027-01-03"}]
+  },
+  {
+    "id": "fx-22",
+    "description": "Real Excel .xlsx schedule attachment covering 2 containers",
+    "provider_message_id": "msg-fx-22",
+    "thread_id": null,
+    "from_email": "agent-b@example.com",
+    "subject": "Weekly container schedule XLSX",
+    "body_text": "Attached is the updated Excel schedule for this week.",
+    "attachments": ["weekly_schedule_22.xlsx"],
+    "expected_matched": ["CMAU1000022", "HLXU1000022"],
+    "expected_updates": [
+      {"container_no": "CMAU1000022", "status": "Approaching Port", "eta": "2027-01-05"},
+      {"container_no": "HLXU1000022", "status": "In Transit", "eta": "2027-01-14"}
+    ]
+  },
+  {
+    "id": "fx-23",
+    "description": "Combined messy email: quoted chain + signature + body container + PDF second container",
+    "provider_message_id": "msg-fx-23",
+    "thread_id": "thr-23",
+    "from_email": "agent-a@example.com",
+    "subject": "Re: Status check (with PDF supplement)",
+    "body_text": "CMAU1000023 is In Transit, ETA 2027-01-09. Second box details in PDF.\n\nBest regards,\nAlex\n\nOn Wed, Dec 23, 2026 at 8:00 AM Team <ops@example.com> wrote:\n> Old status: CMAU1000023 Pending ETA 2027-02-01",
+    "attachments": ["combined_update_23.pdf"],
+    "expected_matched": ["CMAU1000023", "MSKU1000023"],
+    "expected_updates": [
+      {"container_no": "CMAU1000023", "status": "In Transit", "eta": "2027-01-09"},
+      {"container_no": "MSKU1000023", "status": "Delayed", "eta": "2027-01-22"}
+    ]
+  },
+  {
+    "id": "fx-24",
+    "description": "Status-only reply without ETA date",
+    "provider_message_id": "msg-fx-24",
+    "thread_id": null,
+    "from_email": "agent-c@example.com",
+    "subject": "MSKU1000024 empty return",
+    "body_text": "MSKU1000024 empty returned to depot, delivery complete.",
+    "expected_matched": ["MSKU1000024"],
+    "expected_updates": [{"container_no": "MSKU1000024", "status": "Delivered", "eta": null}]
+  },
+  {
+    "id": "fx-25",
+    "description": "Four-container messy mixed-format email with inline quotes",
+    "provider_message_id": "msg-fx-25",
+    "thread_id": null,
+    "from_email": "agent-a@example.com",
+    "subject": "End of week batch update",
+    "body_text": "Hi,\nHere is our batch:\n> Ignore old quoted MSKU1000025 Pending 2026-11-01\n1) MSKU1000025 - In Transit, ETA 2027-01-07\n2) CMAU1000025 - Delayed, revised ETA 2027-01-21\n3) HLXU1000025 - At Port berth 2, 2026-12-27\n4) OOLU1000025 - Delivered, 2026-12-26\n\nThanks & Regards,\nOps Team",
+    "expected_matched": ["CMAU1000025", "HLXU1000025", "MSKU1000025", "OOLU1000025"],
+    "expected_updates": [
+      {"container_no": "MSKU1000025", "status": "In Transit", "eta": "2027-01-07"},
+      {"container_no": "CMAU1000025", "status": "Delayed", "eta": "2027-01-21"},
+      {"container_no": "HLXU1000025", "status": "At Port", "eta": "2026-12-27"},
+      {"container_no": "OOLU1000025", "status": "Delivered", "eta": "2026-12-26"}
+    ]
+  }
+]

@@ -1,0 +1,18 @@
+{% if dry_run %}
+[DRY RUN — Intended recipient: {{ intended_email }}]
+{% endif %}
+Hello {{ agent_name or "Team" }},
+
+Could you please share the latest status and ETA update for the following container(s)?
+
+{% for c in containers %}
+- Container: {{ c.container_no }} | BL: {{ c.bl_no or "N/A" }} | Line: {{ c.shipping_line or "N/A" }} | Vessel: {{ c.vessel or "TBD" }} | Origin: {{ c.origin or "N/A" }} | Current Status: {{ c.status }} | ETA: {{ c.eta.isoformat() if c.eta else "TBD" }}
+{% endfor %}
+
+Please reply directly to this thread with:
+1. Current status (In Transit, Approaching Port, At Port, Delivered, or Delayed)
+2. Updated ETA (YYYY-MM-DD)
+3. Any berth, customs, or delay notes
+
+Thank you,
+{{ company_name }}
