@@ -27,4 +27,8 @@ def serve_spa_index() -> FileResponse:
     if not index_file.is_file():
         fallback = _ROOT_DIR / "frontend" / "dist" / "index.html"
         index_file = fallback
-    return FileResponse(str(index_file))
+    return FileResponse(
+        str(index_file),
+        # WHY: Prevent browsers from caching stale index.html pointing at old hashed /assets/* files after a deploy.
+        headers={"Cache-Control": "no-cache, must-revalidate"},
+    )
