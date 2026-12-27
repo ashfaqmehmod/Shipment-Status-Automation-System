@@ -1,6 +1,7 @@
 """Gmail API v1 implementation of EmailProvider with OAuth refresh and retries."""
 
 import base64
+import json
 import logging
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -137,7 +138,13 @@ def parse_gmail_message_payload(
     )
 
 
-def _load_gmail_credentials(token_file: str) -> Credentials:
+def _load_gmail_credentials(token_file: str = "", token_json: str = "") -> Credentials:
+    # WHY: Prefer inline JSON env var on read-only serverless hosts like Vercel.
+    if token_json.strip():
+        creds = Credentials.from_authorized_user_info(json.loads(token_json), scopes=GMAIL_SCOPES)
+        if creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+        return cast(Credentials, creds)
     path = Path(token_file)
     if not path.exists():
         raise FileNotFoundError(
@@ -147,7 +154,10 @@ def _load_gmail_credentials(token_file: str) -> Credentials:
     creds = Credentials.from_authorized_user_file(str(path), scopes=GMAIL_SCOPES)
     if creds.expired and creds.refresh_token:
         creds.refresh(Request())
-        path.write_text(creds.to_json(), encoding="utf-8")
+        try:
+            path.write_text(creds.to_json(), encoding="utf-8")
+        except OSError:
+            logger.warning("Could not persist refreshed Gmail token (read-only filesystem)")
     return cast(Credentials, creds)
 
 
@@ -157,12 +167,13 @@ class GmailEmailProvider(EmailProvider):
     def __init__(
         self,
         *,
-        token_file: str,
+        token_file: str = "",
+        token_json: str = "",
         user_id: str = "me",
         timeout_seconds: float = 15.0,
     ) -> None:
         self._user_id = user_id
-        credentials = _load_gmail_credentials(token_file)
+        credentials = _load_gmail_credentials(token_file=token_file, token_json=token_json)
         # WHY: Wrap credentials in AuthorizedHttp so explicit timeouts govern every Gmail call.
         authorized_http = AuthorizedHttp(credentials, http=Http(timeout=timeout_seconds))
         self._service: Any = build(

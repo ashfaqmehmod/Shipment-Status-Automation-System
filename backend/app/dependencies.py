@@ -37,6 +37,7 @@ def get_sheet_provider() -> SheetProvider:
             spreadsheet_id=settings.google_sheets_spreadsheet_id,
             worksheet_name=settings.google_sheets_worksheet_name,
             service_account_file=settings.google_service_account_file,
+            service_account_json=settings.google_service_account_json,
             timeout_seconds=settings.google_sheets_timeout_seconds,
         )
     return InMemorySheetProvider()
@@ -52,6 +53,7 @@ def get_email_provider() -> EmailProvider:
     if settings.email_provider == "gmail":
         return GmailEmailProvider(
             token_file=settings.gmail_token_file,
+            token_json=settings.gmail_token_json,
             user_id=settings.gmail_user_id,
             timeout_seconds=settings.gmail_timeout_seconds,
         )

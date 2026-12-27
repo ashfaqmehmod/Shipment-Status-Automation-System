@@ -1,5 +1,6 @@
 """Google Sheets API v4 implementation of SheetProvider."""
 
+import json
 import logging
 import re
 from datetime import UTC, date, datetime
@@ -118,16 +119,23 @@ class GoogleSheetProvider(SheetProvider):
         *,
         spreadsheet_id: str,
         worksheet_name: str,
-        service_account_file: str,
+        service_account_file: str = "",
+        service_account_json: str = "",
         timeout_seconds: float = 15.0,
     ) -> None:
         if not spreadsheet_id:
             raise ValueError("GOOGLE_SHEETS_SPREADSHEET_ID is required for GoogleSheetProvider")
         self._spreadsheet_id = spreadsheet_id
         self._worksheet_name = worksheet_name
-        credentials = service_account.Credentials.from_service_account_file(
-            service_account_file, scopes=SCOPES
-        )
+        # WHY: Prefer inline JSON env var on read-only serverless hosts like Vercel.
+        if service_account_json.strip():
+            credentials = service_account.Credentials.from_service_account_info(
+                json.loads(service_account_json), scopes=SCOPES
+            )
+        else:
+            credentials = service_account.Credentials.from_service_account_file(
+                service_account_file, scopes=SCOPES
+            )
         # WHY: googleapiclient forbids passing both `credentials` and `http`; wrap credentials
         # inside AuthorizedHttp so explicit socket timeouts apply to every Sheets API call.
         authorized_http = AuthorizedHttp(credentials, http=Http(timeout=timeout_seconds))

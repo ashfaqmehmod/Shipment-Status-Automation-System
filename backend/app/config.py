@@ -1,8 +1,10 @@
 """Environment-based application settings powered by pydantic-settings."""
 
+import os
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -31,11 +33,13 @@ class Settings(BaseSettings):
     google_sheets_spreadsheet_id: str = ""
     google_sheets_worksheet_name: str = "Containers"
     google_service_account_file: str = "credentials/google-service-account.json"
+    google_service_account_json: str = ""
     google_sheets_timeout_seconds: float = 15.0
 
     email_provider: Literal["mock", "gmail"] = "mock"
     gmail_credentials_file: str = "credentials/gmail-oauth.json"
     gmail_token_file: str = "credentials/gmail-token.json"
+    gmail_token_json: str = ""
     gmail_user_id: str = "me"
     gmail_timeout_seconds: float = 15.0
     sender_email: str = "logistics@example.com"
@@ -71,6 +75,18 @@ class Settings(BaseSettings):
     daily_summary_recipient: str = "ops-summary@example.com"
     daily_summary_hour_utc: int = 7
     daily_summary_minute_utc: int = 0
+
+    cron_secret: str = ""
+    seed_demo_data: bool = False
+
+    @model_validator(mode="after")
+    def _apply_vercel_demo_defaults(self) -> "Settings":
+        # WHY: On Vercel without an external Postgres URL, fall back to an ephemeral /tmp SQLite
+        # database seeded with demo data so preview deployments boot cleanly out of the box.
+        if os.getenv("VERCEL") and not os.getenv("DATABASE_URL"):
+            self.database_url = "sqlite:////tmp/shipment_demo.db"
+            self.seed_demo_data = True
+        return self
 
 
 @lru_cache(maxsize=1)

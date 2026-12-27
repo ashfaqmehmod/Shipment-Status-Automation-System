@@ -1,11 +1,13 @@
 """SQLAlchemy 2.0 engine, DeclarativeBase, and session lifecycle helpers."""
 
+import os
 from collections.abc import Generator
 from typing import Any
 
 from sqlalchemy import JSON, Engine, create_engine, event
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from app.config import get_settings
 
@@ -29,12 +31,16 @@ def create_db_engine(database_url: str) -> Engine:
     """Create a configured SQLAlchemy engine for PostgreSQL or SQLite."""
     is_sqlite = database_url.startswith("sqlite")
     connect_args: dict[str, Any] = {"check_same_thread": False} if is_sqlite else {}
-    engine = create_engine(
-        database_url,
-        pool_pre_ping=not is_sqlite,
-        connect_args=connect_args,
-        future=True,
-    )
+    engine_kwargs: dict[str, Any] = {
+        "pool_pre_ping": not is_sqlite,
+        "connect_args": connect_args,
+        "future": True,
+    }
+    # WHY: Serverless invocations should use NullPool against Postgres transaction poolers.
+    if os.getenv("VERCEL") and not is_sqlite:
+        engine_kwargs["poolclass"] = NullPool
+        engine_kwargs["pool_pre_ping"] = False
+    engine = create_engine(database_url, **engine_kwargs)
     if is_sqlite:
         event.listen(engine, "connect", _enable_sqlite_foreign_keys)
     return engine

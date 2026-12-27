@@ -1,4 +1,8 @@
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
+// WHY: In production on Vercel, `/api/*` is rewritten on the same origin to FastAPI (`api/index.py`),
+// avoiding CORS issues while keeping `http://localhost:8000` for local development.
+const BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.DEV ? "http://localhost:8000" : "")
+).replace(/\/$/, "");
 const TOKEN_STORAGE_KEY = "soco_shipment_token";
 
 export class ApiError extends Error {
