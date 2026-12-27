@@ -1,0 +1,21 @@
+meta {
+  name: Dashboard Overview
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/dashboard/overview
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.total_containers: isDefined
+  res.body.port_status: isDefined
+}

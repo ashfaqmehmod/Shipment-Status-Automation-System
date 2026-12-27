@@ -1,0 +1,19 @@
+meta {
+  name: Alerts List
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/alerts?unread_only=true
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+assert {
+  res.status: eq 200
+}

@@ -1,0 +1,39 @@
+meta {
+  name: Containers Create
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/containers
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "container_no": "MSKU1234567",
+    "bl_no": "BL-BRU-001",
+    "shipping_line": "Maersk",
+    "agent_email": "agent@example.com",
+    "vessel": "MSC Orion",
+    "origin": "China",
+    "eta": "2027-01-12",
+    "status": "In Transit"
+  }
+}
+
+script:post-response {
+  if (res.body && res.body.id) {
+    bru.setVar("containerId", res.body.id);
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.container_no: eq MSKU1234567
+}
