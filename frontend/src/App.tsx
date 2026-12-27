@@ -32,6 +32,7 @@ function WorkspaceShell() {
   const [refreshToken, setRefreshToken] = useState(0);
   const [showAdd, setShowAdd] = useState(false);
   const [showExport, setShowExport] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [selectedContainer, setSelectedContainer] = useState<Container | null>(null);
 
   const handleOverviewLoaded = useCallback((overview: DashboardOverview) => {
@@ -64,13 +65,15 @@ function WorkspaceShell() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F4F6FA]">
+    <div className="flex min-h-screen overflow-x-hidden bg-[#F4F6FA]">
       <Sidebar
         active={section}
         onSelect={handleNavSelect}
         unreadAlerts={unreadAlerts}
         pendingReviews={pendingReviews}
         canExport={canExport}
+        mobileOpen={mobileNavOpen}
+        onCloseMobile={() => setMobileNavOpen(false)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -79,9 +82,10 @@ function WorkspaceShell() {
           unreadAlerts={unreadAlerts}
           onBellClick={() => setSection("alerts")}
           onLogout={logout}
+          onMenuClick={() => setMobileNavOpen(true)}
         />
 
-        <main className="flex-1 p-5 lg:p-6">
+        <main className="flex-1 p-4 sm:p-5 lg:p-6">
           {section === "dashboard" ? (
             <DashboardPage
               isAdmin={isAdmin}

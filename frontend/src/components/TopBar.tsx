@@ -1,4 +1,4 @@
-import { Bell, CalendarDays, LogOut } from "lucide-react";
+import { Bell, CalendarDays, LogOut, Menu } from "lucide-react";
 import { formatRoleLabel, getInitials } from "../services/api/formatters";
 import type { User } from "../types/api";
 
@@ -7,9 +7,10 @@ interface TopBarProps {
   unreadAlerts: number;
   onBellClick: () => void;
   onLogout: () => void;
+  onMenuClick?: () => void;
 }
 
-export function TopBar({ user, unreadAlerts, onBellClick, onLogout }: TopBarProps) {
+export function TopBar({ user, unreadAlerts, onBellClick, onLogout, onMenuClick }: TopBarProps) {
   const now = new Date();
   const dateLabel = now.toLocaleDateString("en-GB", {
     weekday: "short",
@@ -24,16 +25,30 @@ export function TopBar({ user, unreadAlerts, onBellClick, onLogout }: TopBarProp
   const roleLabel = formatRoleLabel(user.role);
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-4">
-      <div>
-        <h1 className="text-xl font-bold text-slate-900">
-          Welcome Back, <span className="text-[#2563EB]">{roleLabel}</span>
-        </h1>
-        <p className="text-xs text-slate-500">Soco Metal Container Management System</p>
+    <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6 sm:py-4">
+      <div className="flex min-w-0 items-center gap-3">
+        {onMenuClick ? (
+          <button
+            type="button"
+            onClick={onMenuClick}
+            aria-label="Open navigation menu"
+            className="shrink-0 rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100 lg:hidden"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        ) : null}
+        <div className="min-w-0">
+          <h1 className="truncate text-base font-bold text-slate-900 sm:text-xl">
+            Welcome Back, <span className="text-[#2563EB]">{roleLabel}</span>
+          </h1>
+          <p className="truncate text-[11px] text-slate-500 sm:text-xs">
+            Soco Metal Container Management System
+          </p>
+        </div>
       </div>
 
-      <div className="flex items-center gap-5">
-        <div className="hidden items-center gap-2 text-xs text-slate-600 sm:flex">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-5">
+        <div className="hidden items-center gap-2 text-xs text-slate-600 md:flex">
           <CalendarDays className="h-4 w-4 text-slate-400" />
           <div className="leading-tight">
             <div className="font-medium text-slate-700">{dateLabel}</div>
@@ -55,8 +70,8 @@ export function TopBar({ user, unreadAlerts, onBellClick, onLogout }: TopBarProp
           ) : null}
         </button>
 
-        <div className="flex items-center gap-3 border-l border-slate-200 pl-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#132238] text-xs font-bold text-white">
+        <div className="flex items-center gap-2 border-l border-slate-200 pl-2 sm:gap-3 sm:pl-4">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#132238] text-xs font-bold text-white sm:h-9 sm:w-9">
             {getInitials(user.full_name)}
           </div>
           <div className="hidden leading-tight md:block">

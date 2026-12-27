@@ -80,7 +80,8 @@ export function DashboardPage({
         <SummaryCards overview={overview} onFilterSelect={(key) => setStatusFilter(key)} />
       ) : null}
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_320px]">
+      {/* Keep full-width table on 1280px laptops; side-by-side rail activates on 2xl (1536px+) so all columns stay visible. */}
+      <div className="grid grid-cols-1 gap-5 2xl:grid-cols-[1fr_300px]">
         <div className="min-w-0 space-y-5">
           <ContainerTable
             containers={containers}
@@ -113,7 +114,7 @@ export function DashboardPage({
           </div>
         </div>
 
-        <div className="space-y-5">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-1">
           <RecentAlertsCard
             alerts={alerts}
             onViewAll={() => onNavigate("alerts")}

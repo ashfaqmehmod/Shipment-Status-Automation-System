@@ -62,7 +62,7 @@ export function SummaryCards({ overview, onFilterSelect }: SummaryCardsProps) {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
       {cards.map((card) => {
         const Icon = card.icon;
         return (
@@ -70,16 +70,16 @@ export function SummaryCards({ overview, onFilterSelect }: SummaryCardsProps) {
             key={card.label}
             type="button"
             onClick={() => onFilterSelect?.(card.filter)}
-            className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-blue-300"
+            className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 text-left shadow-sm transition hover:border-blue-300"
           >
             <div
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${card.iconBg}`}
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${card.iconBg}`}
             >
-              <Icon className="h-6 w-6" />
+              <Icon className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <div className="truncate text-xs font-medium text-slate-500">{card.label}</div>
-              <div className="text-2xl font-bold text-slate-900">{card.value}</div>
+              <div className="text-xs font-medium leading-tight text-slate-500">{card.label}</div>
+              <div className="text-2xl font-bold leading-snug text-slate-900">{card.value}</div>
               <div className={`text-[11px] font-medium ${card.subColor}`}>{card.sub}</div>
             </div>
           </button>
