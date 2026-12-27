@@ -27,6 +27,7 @@ htmlcov/
 # Frontend
 node_modules/
 dist/
+public/
 coverage/
 .vite/
 
@@ -36,3 +37,6 @@ Thumbs.db
 .vscode/
 .idea/
 .neon
+
+.vercel
+.env*

@@ -1,4 +1,9 @@
 {
   "buildCommand": "cd frontend && npm install && npm run build && rm -rf ../public && cp -r dist ../public",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "public/**"
+    }
+  }
 }
