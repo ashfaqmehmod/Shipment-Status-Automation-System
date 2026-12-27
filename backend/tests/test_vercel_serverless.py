@@ -54,3 +54,18 @@ def test_demo_seed_is_idempotent(db_session: Session) -> None:
     assert int(db_session.scalar(select(func.count(ShippingAgent.id))) or 0) == 3
     assert int(db_session.scalar(select(func.count(Alert.id))) or 0) == 4
     assert int(db_session.scalar(select(func.count(ReviewQueueItem.id))) or 0) == 2
+
+
+def test_settings_normalize_neon_postgres_url_and_comma_cors() -> None:
+    neon_url = "postgresql://user:pass@ep-cool.neon.tech/neondb?sslmode=require"
+    cfg = Settings(
+        database_url=neon_url,
+        cors_origins="https://a.vercel.app/, https://b.vercel.app ",  # type: ignore[arg-type]
+    )
+    assert cfg.database_url == (
+        "postgresql+psycopg://user:pass@ep-cool.neon.tech/neondb?sslmode=require"
+    )
+    assert cfg.cors_origins == ["https://a.vercel.app", "https://b.vercel.app"]
+
+    legacy_cfg = Settings(database_url="postgres://user:pass@host/db")
+    assert legacy_cfg.database_url == "postgresql+psycopg://user:pass@host/db"

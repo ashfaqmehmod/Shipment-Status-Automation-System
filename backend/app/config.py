@@ -2,9 +2,9 @@
 
 import os
 from functools import lru_cache
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import model_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,6 +24,35 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173"]
 
     database_url: str = "postgresql+psycopg://shipment:shipment_dev@localhost:5432/shipment_db"
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value: Any) -> Any:
+        # WHY: Neon and Render supply `postgres://` or `postgresql://` URLs; normalize to
+        # `postgresql+psycopg://` so SQLAlchemy loads the installed psycopg v3 driver.
+        if not isinstance(value, str):
+            return value
+        cleaned = value.strip()
+        if cleaned.startswith("postgres://"):
+            return "postgresql+psycopg://" + cleaned[len("postgres://") :]
+        if cleaned.startswith("postgresql://"):
+            return "postgresql+psycopg://" + cleaned[len("postgresql://") :]
+        return cleaned
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _parse_cors_origins(cls, value: Any) -> Any:
+        # WHY: Support both JSON arrays and simple comma-separated env strings on Render/Vercel.
+        if isinstance(value, str):
+            cleaned = value.strip()
+            if not cleaned:
+                return []
+            if cleaned.startswith("["):
+                return cleaned
+            return [item.strip().rstrip("/") for item in cleaned.split(",") if item.strip()]
+        if isinstance(value, list):
+            return [str(item).strip().rstrip("/") for item in value if str(item).strip()]
+        return value
 
     # WHY: Default to safe dry-run mode so local/staging environments never email real agents.
     dry_run: bool = True
