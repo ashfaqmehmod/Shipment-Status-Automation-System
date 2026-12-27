@@ -1,11 +1,12 @@
 """Environment-based application settings powered by pydantic-settings."""
 
+import json
 import os
 from functools import lru_cache
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -21,7 +22,9 @@ class Settings(BaseSettings):
     debug: bool = False
     log_level: str = "INFO"
     log_json: bool = True
-    cors_origins: list[str] = ["http://localhost:5173"]
+    # WHY: NoDecode stops pydantic-settings from calling json.loads() before our validator,
+    # allowing single URLs, comma-separated lists, AND JSON arrays in CORS_ORIGINS env var.
+    cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
 
     database_url: str = "postgresql+psycopg://shipment:shipment_dev@localhost:5432/shipment_db"
 
@@ -48,7 +51,8 @@ class Settings(BaseSettings):
             if not cleaned:
                 return []
             if cleaned.startswith("["):
-                return cleaned
+                parsed = json.loads(cleaned)
+                return [str(item).strip().rstrip("/") for item in parsed if str(item).strip()]
             return [item.strip().rstrip("/") for item in cleaned.split(",") if item.strip()]
         if isinstance(value, list):
             return [str(item).strip().rstrip("/") for item in value if str(item).strip()]

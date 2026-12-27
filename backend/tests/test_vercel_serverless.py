@@ -56,7 +56,9 @@ def test_demo_seed_is_idempotent(db_session: Session) -> None:
     assert int(db_session.scalar(select(func.count(ReviewQueueItem.id))) or 0) == 2
 
 
-def test_settings_normalize_neon_postgres_url_and_comma_cors() -> None:
+def test_settings_normalize_neon_postgres_url_and_comma_cors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     neon_url = "postgresql://user:pass@ep-cool.neon.tech/neondb?sslmode=require"
     cfg = Settings(
         database_url=neon_url,
@@ -67,5 +69,9 @@ def test_settings_normalize_neon_postgres_url_and_comma_cors() -> None:
     )
     assert cfg.cors_origins == ["https://a.vercel.app", "https://b.vercel.app"]
 
-    legacy_cfg = Settings(database_url="postgres://user:pass@host/db")
-    assert legacy_cfg.database_url == "postgresql+psycopg://user:pass@host/db"
+    # Verify EnvSettingsSource itself parses plain single-URL CORS_ORIGINS without JSONDecodeError.
+    monkeypatch.setenv("CORS_ORIGINS", "https://shipmentautomationsystem.vercel.app/")
+    monkeypatch.setenv("DATABASE_URL", "postgres://user:pass@host/db")
+    env_cfg = Settings()
+    assert env_cfg.database_url == "postgresql+psycopg://user:pass@host/db"
+    assert env_cfg.cors_origins == ["https://shipmentautomationsystem.vercel.app"]
